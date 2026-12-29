@@ -395,9 +395,12 @@ module PZHardcoreNuzlocke
       novice_index = commands.length
       commands << t(:novice_title)
       story_repair_index = nil
+      manual_index = nil
       if current[:activated] && current[:failed]
         story_repair_index = commands.length
         commands << t(:story_repair_title)
+        manual_index = commands.length
+        commands << t(:manual_title)
       end
       recovery_index = nil
       if tm_recovery_enabled?
@@ -412,6 +415,10 @@ module PZHardcoreNuzlocke
       end
       if story_repair_index && choice == story_repair_index
         open_story_wipe_repair
+        next
+      end
+      if manual_index && choice == manual_index
+        open_manual_reactivation
         next
       end
       if recovery_index && choice == recovery_index

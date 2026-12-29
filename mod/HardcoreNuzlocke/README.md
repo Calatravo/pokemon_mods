@@ -41,6 +41,8 @@ El sueño de la Liga (mapa 248, evento 2) y el combate mental de Ferrofaz (mapa 
 
 Para guardados ya afectados, `Desafíos → Reparar derrota en combate mental` reactiva la misma run y recupera únicamente la última falsa baja identificada. Su registro se archiva en `story_repairs`; no se reinician reglas, zonas, Random ni el cupo de revivir. Los guardados antiguos solo indican la zona y exigen confirmación explícita del jugador tras advertir esa limitación. La reparación requiere conservar el Pokémon correspondiente. `tests/story_battles_integration.ps1` reproduce el fallo, comprueba ambos eventos reales y valida recuperación, guardados antiguos, cancelación, serialización y derrotas normales. No escribe guardados.
 
+Si la reparación no reconoce la derrota, incluso al volver al pueblo, abre **Pausa → Desafíos → Reactivar Nuzlocke manualmente**. Puedes conservar todas las bajas si tienes un Pokémon vivo en el equipo o recuperar la última si el mod identifica al Pokémon en el equipo o el PC. Revisa el nombre, confirma dos veces y guarda. La reactivación queda registrada y conserva las reglas, las capturas, las zonas usadas, Random y las bajas anteriores. El historial se guarda en `manual_reactivations`.
+
 `Scripts/novice.rb` añade ajustes por guardado, editables también en partidas existentes:
 
 - Revivir por gimnasio: de 0 a 10 rescates de Pokémon muertos en Nuzlocke/Randomlocke. Cupo inicial antes de la primera medalla, renovado con cada medalla nueva, sin acumular sobrantes. Editar o desactivar la opción conserva el gasto del tramo actual.

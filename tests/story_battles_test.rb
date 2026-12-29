@@ -164,10 +164,13 @@ module PZHardcoreNuzlocke
   class << self
     attr_accessor :story_test_confirm, :story_test_messages, :story_test_choices
     def show_info(message, title=nil); story_test_messages << message; end
-    def confirm_choice(*args); story_test_confirm; end
+    def confirm_choice(*args)
+      story_test_confirm.is_a?(Array) ? story_test_confirm.shift : story_test_confirm
+    end
     def choose(title, commands)
       raise 'Unexpected story repair menu' if story_test_choices.empty?
       value = story_test_choices.shift
+      return commands.index(t(:manual_title)) if value == :manual
       value == :repair ? commands.index(t(:story_repair_title)) : value
     end
   end
@@ -186,3 +189,39 @@ check_story(mod.active? && mod.story_test_choices.empty?, 'Challenges repair men
   check_story(mod.t(:story_repair_title) != 'story_repair_title', 'Repair translation missing')
 end
 puts 'PASS repair menu, cancellation, explicit old-save warning, confirmation and translations'
+
+victim, earlier = prepare_story_repair(true)
+$game_map.map_id = 16
+$game_variables[177] = 0
+mod.state.delete(:manual_reactivations)
+check_story(!mod.story_wipe_repair_candidate, 'Expected legacy detection to fail')
+check_story(!mod.manual_reactivate!, 'Allowed empty living team')
+current = mod.state
+preserved = Marshal.dump([current[:rules],current[:zones],current[:random],current[:novice],current[:started_at]])
+before = Marshal.dump([$PokemonGlobal,$Trainer,$PokemonStorage])
+[[-1,[]],[0,[]],[1,[false]],[1,[true,false]]].each do |choice, answers|
+  mod.story_test_choices = [choice]
+  mod.story_test_confirm = answers
+  check_story(!mod.open_manual_reactivation && answers.empty?, 'Cancellation or empty team failed')
+  check_story(Marshal.dump([$PokemonGlobal,$Trainer,$PokemonStorage]) == before, 'Cancelled reactivation modified save')
+end
+mod.story_test_choices = [:manual,1,-1]
+mod.story_test_confirm = [true,true]
+mod.open_menu
+check_story(mod.story_test_confirm.empty? && mod.active? && $PokemonGlobal.nuzlocke, 'Manual menu failed')
+check_story(!mod.dead?(victim) && victim.hp > 0 && mod.dead?(earlier) && current[:deaths].length == 1, 'Wrong death restored')
+check_story(preserved == Marshal.dump([current[:rules],current[:zones],current[:random],current[:novice],current[:started_at]]), 'Manual reset progress')
+$PokemonGlobal, $Trainer, $PokemonStorage = Marshal.load(Marshal.dump([$PokemonGlobal, $Trainer, $PokemonStorage]))
+check_story(mod.state[:manual_reactivations].first[:death][:personal_id] == victim.personalID && !mod.manual_reactivate!, 'Audit lost or repeated activation')
+victim, earlier = prepare_story_repair
+$Trainer.party = [PokeBattle_Pokemon.new(PBSpecies::PIDGEY, 5, $Trainer)]
+check_story(!mod.manual_reactivate!(victim), 'Missing target restored')
+mod.story_test_choices = [0]
+mod.story_test_confirm = [true,true]
+check_story(mod.open_manual_reactivation && mod.active? && mod.state[:deaths].length == 2, 'Keep deaths failed')
+check_story(mod.state[:manual_reactivations].last[:death].nil? && mod.dead?(earlier), 'Wrong audit for kept deaths')
+[:es,:en,:fr].each do |language|
+  mod.set_language(language)
+  check_story(mod.t(:manual_restore,'ABC').include?('ABC'), 'Manual translation missing')
+end
+puts 'PASS manual reactivation outside prison, both confirmations, cancellation, keep/restore, audit, reload and translations'

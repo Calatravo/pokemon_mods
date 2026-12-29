@@ -81,20 +81,27 @@ module PZHardcoreNuzlocke
       end
       return nil unless matches
     end
-    pokemon = nil
-    each_owned_pokemon do |owned|
-      if dead?(owned) && (owned.personalID rescue nil) == entry[:personal_id] && owned.nuzlocke_death_time == entry[:time]
-        pokemon = owned
-      end
-    end
+    pokemon = matching_dead_pokemon(entry)
     pokemon ? {:pokemon=>pokemon, :entry=>entry, :legacy=>map_id.nil?} : nil
   end
 
-  def self.repair_story_wipe!(confirm_legacy=false)
-    candidate = story_wipe_repair_candidate
-    return false unless candidate && (!candidate[:legacy] || confirm_legacy)
-    pokemon = candidate[:pokemon]
-    current = state
+  def self.matching_dead_pokemon(entry)
+    return nil unless entry && entry[:personal_id] && entry[:time]
+    pokemon = nil
+    each_owned_pokemon do |owned|
+      if dead?(owned) && (owned.personalID rescue nil) == entry[:personal_id] && owned.nuzlocke_death_time == entry[:time]
+        return nil if pokemon # Ambiguous identity
+        pokemon = owned
+      end
+    end
+    pokemon
+  end
+
+  def self.living_party_member?
+    $Trainer.party.any? { |member| member && !dead?(member) && member.hp > 0 && !(member.isEgg? rescue false) }
+  end
+
+  def self.restore_wipe_pokemon!(pokemon)
     # If the sole survivor is boxed, bring it back without discarding another
     # Pokemon. A full, dead party swaps one member into the same box slot.
     boxed = nil
@@ -117,7 +124,7 @@ module PZHardcoreNuzlocke
       log_exception('story wipe repair', error)
       return false
     end
-    if boxed && !$Trainer.party.any? { |member| member && !dead?(member) && member.hp > 0 && !(member.isEgg? rescue false) }
+    if boxed && !living_party_member?
       if $Trainer.party.length < 6
         $PokemonStorage[boxed[0], boxed[1]] = nil
         $Trainer.party << pokemon
@@ -126,11 +133,27 @@ module PZHardcoreNuzlocke
         $Trainer.party[0] = pokemon
       end
     end
+    pokemon.nuzlocke_death_area = nil
+    pokemon.nuzlocke_death_time = nil
+    true
+  end
+
+  def self.repair_story_wipe!(confirm_legacy=false)
+    candidate = story_wipe_repair_candidate
+    return false unless candidate && (!candidate[:legacy] || confirm_legacy)
+    pokemon = candidate[:pokemon]
+    current = state
+    return false unless restore_wipe_pokemon!(pokemon)
     current[:story_repairs] << {:time=>Time.now.to_i, :death=>candidate[:entry].clone,
       :failed_at=>current[:failed_at], :legacy_confirmed=>candidate[:legacy]}
     current[:deaths].pop
-    pokemon.nuzlocke_death_area = nil
-    pokemon.nuzlocke_death_time = nil
+    resume_failed_run!
+    log("Story wipe repaired: #{pokemon.name}; legacy=#{candidate[:legacy]}")
+    true
+  end
+
+  def self.resume_failed_run!
+    current = state
     current[:failed] = false
     current[:failed_at] = nil
     current[:failure_context] = nil
@@ -139,8 +162,53 @@ module PZHardcoreNuzlocke
     set_base_nuzlocke(true)
     $PokemonSystem.battlestyle = 1 if defined?($PokemonSystem) && $PokemonSystem && rule?(:set_style)
     enforce_party_level_cap!
-    log("Story wipe repaired: #{pokemon.name}; legacy=#{candidate[:legacy]}")
+  end
+
+  def self.manual_reactivation_available?
+    current = state
+    current && current[:activated] && current[:failed] && !battle_presentation_active? &&
+      defined?($Trainer) && $Trainer
+  end
+
+  def self.manual_reactivate!(target=nil)
+    return false unless manual_reactivation_available?
+    current = state
+    entry = current[:deaths].last
+    if target
+      return false unless matching_dead_pokemon(entry).equal?(target)
+      return false unless restore_wipe_pokemon!(target)
+    else
+      return false unless living_party_member?
+    end
+    current[:manual_reactivations] << {:time=>Time.now.to_i, :failed_at=>current[:failed_at],
+      :failure_context=>current[:failure_context], :death=>(target ? current[:deaths].pop : nil)}
+    resume_failed_run!
+    log("Manual Nuzlocke reactivation; restored=#{!!target}")
     true
+  end
+
+  def self.open_manual_reactivation
+    return false unless manual_reactivation_available?
+    title = t(:manual_title)
+    target = matching_dead_pokemon(state[:deaths].last)
+    unless target || living_party_member?
+      show_info(t(:manual_need_party), title)
+      return false
+    end
+    options = [t(:manual_keep)]
+    options << t(:manual_restore, target.name) if target
+    options << t(:close)
+    choice = choose(title, options)
+    return false unless choice == 0 || (choice == 1 && target)
+    if choice == 0 && !living_party_member?
+      show_info(t(:manual_need_party), title)
+      return false
+    end
+    return false unless confirm_choice(t(:manual_question), t(:manual_warning), title)
+    return false unless confirm_choice(t(:manual_final), options[choice], title)
+    success = manual_reactivate!(choice == 1 ? target : nil)
+    show_info(t(success ? :manual_done : :manual_error), title)
+    success
   end
 
   def self.open_story_wipe_repair

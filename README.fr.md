@@ -6,7 +6,7 @@ Mod de défis configurables pour les éditions espagnole, anglaise et française
 
 > Ce dépôt ne contient ni Pokémon Z, ni ROM, ni exécutable, ni graphismes, ni musique, ni sauvegarde. Une copie obtenue légalement d'une édition compatible est nécessaire.
 
-La version **1.1.10** permet de garder les équipes d'origine des Dresseurs, rivaux et Champions tout en randomisant les talents, capacités, CT et objets du joueur. Elle conserve les aides pour débutants et la réparation des défaites mentales des versions précédentes. [Nouveautés et configuration](https://github.com/Calatravo/pokemon_mods/releases/tag/v1.1.10).
+La version **1.1.11** permet de réactiver manuellement un Nuzlocke terminé depuis toute zone. [Nouveautés et configuration](https://github.com/Calatravo/pokemon_mods/releases/tag/v1.1.11).
 
 ## Éditions compatibles
 
@@ -23,7 +23,7 @@ Les noms de Pokémon, capacités et descriptions proviennent des données locali
 ## Installation rapide sous Windows
 
 1. Fermez le jeu et sauvegardez son dossier ainsi que vos sauvegardes.
-2. Téléchargez `Pokemon-Z-Mods-v1.1.10.zip` depuis [la dernière release](https://github.com/Calatravo/pokemon_mods/releases/latest), puis décompressez-le.
+2. Téléchargez `Pokemon-Z-Mods-v1.1.11.zip` depuis [la dernière release](https://github.com/Calatravo/pokemon_mods/releases/latest), puis décompressez-le.
 3. Sous Windows, double-cliquez sur `Install Pokemon Z Mods.cmd` et sélectionnez le dossier contenant `Game.exe`.
 
 Vous pouvez également utiliser PowerShell en adaptant le chemin :
@@ -40,7 +40,7 @@ Consultez [PLATFORMS.md](PLATFORMS.md) pour Android/JoiPlay, Steam Deck, Linux, 
 
 ### Installateur simple pour JoiPlay et Kirin
 
-Téléchargez l’[installateur Android v1.1.10 (.apk)](https://github.com/Calatravo/pokemon_mods/releases/download/v1.1.10/Pokemon-Z-Mods-v1.1.10-Android-Installer.apk). Choisissez le dossier du jeu, confirmez son édition et appuyez sur **Installer / mettre à jour**. Il contient le mod, les sauvegardes de fichiers et une vérification du chargement. L’APK est **expérimentale** : JoiPlay a été testé sur Android virtuel ; Kirin reste non validé. [Code et instructions](installer/android/README.md).
+Téléchargez l’[installateur Android v1.1.11 (.apk)](https://github.com/Calatravo/pokemon_mods/releases/download/v1.1.11/Pokemon-Z-Mods-v1.1.11-Android-Installer.apk). Choisissez le dossier du jeu, confirmez son édition et appuyez sur **Installer / mettre à jour**. Il contient le mod, les sauvegardes de fichiers et une vérification du chargement. L’APK est **expérimentale** : JoiPlay a été testé sur Android virtuel ; Kirin reste non validé. [Code et instructions](installer/android/README.md).
 
 > La version 1.1.3 inclut les corrections vérifiées dans JoiPlay. Les ZIP 1.1.2 déjà publiés ne contiennent pas ces corrections et n’ont pas chargé le mod dans l’environnement testé. Consultez le [rapport de validation](docs/android-validation.md).
 
@@ -87,7 +87,9 @@ Les réglages habituels sont présélectionnés. Choisir un réglage affiche son
 
 Le rêve de la Ligue et le combat mental de l'homme au masque de fer en prison sont désormais exempts de mort permanente et de défaite du défi. Les autres combats conservent les règles normales.
 
-Si ce bug a déjà terminé votre défi, mettez le mod à jour en **1.1.10**, chargez la même sauvegarde et ouvrez **Pause → Défis → Réparer la défaite du combat mental**. Lisez l'avertissement, confirmez le Pokémon concerné et sauvegardez normalement. Seule la dernière fausse mort est réparée ; règles, captures par zone, Random et morts précédentes sont conservés, sans dépenser de rappel ni recommencer la partie.
+Si ce bug a déjà terminé votre défi, mettez le mod à jour en **1.1.11**, chargez la même sauvegarde et ouvrez **Pause → Défis → Réparer la défaite du combat mental**. Lisez l'avertissement, confirmez le Pokémon concerné et sauvegardez normalement. Seule la dernière fausse mort est réparée ; règles, captures par zone, Random et morts précédentes sont conservés, sans dépenser de rappel ni recommencer la partie.
+
+Si la réparation ne reconnaît pas la défaite, même après le retour en ville, ouvrez **Pause → Défis → Réactiver le Nuzlocke manuellement**. Conservez toutes les morts si votre équipe compte un Pokémon vivant ou ranimez le dernier Pokémon mort si le mod l’identifie dans votre équipe ou le PC. Vérifiez le nom, confirmez deux fois et sauvegardez. La sauvegarde enregistre la réactivation et conserve les règles, captures, zones utilisées, paramètres Random et morts antérieures.
 
 Les anciennes sauvegardes n'indiquent que la zone : confirmez uniquement si la défaite a eu lieu dans l'un de ces deux événements. Le Pokémon identifié par la dernière mort doit encore être présent. Sans données compatibles, aucune modification n'est effectuée. Cette option ne réinitialise pas les défaites normales.
 

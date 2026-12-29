@@ -231,7 +231,8 @@ module PZHardcoreNuzlocke
       :tm_recovery            => nil,
       :started_at             => nil,
       :failed_at              => nil,
-      :story_repairs          => []
+      :story_repairs          => [],
+      :manual_reactivations   => []
     }
   end
 
